@@ -69,12 +69,13 @@ def _register_grid_file(product: GridProduct, path: Path, filename: str, url: st
         if same:
             return "unchanged"
     conc, meta = nsidc.parse_sic_netcdf(path, product)       # raises ValidationError
-    if meta.get("time") and meta["time"][:7] != period.isoformat()[:7]:
+    n = 10 if product.temporal == "daily" else 7
+    if meta.get("time") and meta["time"][:n] != period.isoformat()[:n]:
         raise ValidationError(f"file time {meta['time']} disagrees with name period {period}")
     keep = _store_dir("raw", product.key) / filename
     if path.resolve() != keep.resolve():
         shutil.copy2(path, keep)
-    arr_path = _store_dir("grids", product.key) / f"{period:%Y%m}_{digest[:12]}.npy"
+    arr_path = _store_dir("grids", product.key) / f"{period:%Y%m%d}_{digest[:12]}.npy"
     np.save(arr_path, conc)
     ext, area = extent_and_area(conc)
     published = None
@@ -103,9 +104,16 @@ def sync_grid_product(product: GridProduct, trigger: str = "manual") -> dict:
     run = _start_run(product.key, trigger)
     try:
         listing = http.list_directory(product.url)
+        if product.year_subfolders:
+            years = [f for f in listing if f.filename.rstrip("/").isdigit()
+                     and int(f.filename.rstrip("/")) >= _window_start().year]
+            listing = [x for y in years for x in http.list_directory(product.url.rstrip("/") + "/" + y.filename)]
     except http.SourceUnavailable as e:
         return _finish_run(run, status="failed", message=str(e))
-    wanted = [f for f in listing if (p := product.period_of(f.filename)) and p >= _window_start()]
+    start = _window_start()
+    if product.temporal == "daily":
+        start = max(start, dt.date.today() - dt.timedelta(days=get_settings().daily_grid_days))
+    wanted = [f for f in listing if (p := product.period_of(f.filename)) and p >= start]
     new = upd = rej = 0
     errors = []
     with session() as s:

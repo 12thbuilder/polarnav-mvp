@@ -40,6 +40,7 @@ class GridProduct:
     precedence: int           # higher wins when two products cover the same period
     url_verified: bool
     notes: list[str] = field(default_factory=list)
+    year_subfolders: bool = False   # daily products are split into <base>/<YYYY>/
 
     @property
     def url(self) -> str:
@@ -49,15 +50,18 @@ class GridProduct:
         m = self.filename_re.fullmatch(filename)
         if not m:
             return None
-        ym = m.group("ym")
-        return dt.date(int(ym[:4]), int(ym[4:6]), 1)
+        d = m.group("d")
+        try:
+            return dt.date(int(d[:4]), int(d[4:6]), int(d[6:8]) if len(d) == 8 else 1)
+        except ValueError:
+            return None
 
 
 G10016_MONTHLY = GridProduct(
     key="G10016_V4_MONTHLY", dataset_id="G10016", version="4",
     title="NRT NOAA/NSIDC CDR of Passive Microwave Sea Ice Concentration v4 (monthly, south)",
     kind="near_real_time", temporal="monthly", variable="cdr_seaice_conc_monthly",
-    filename_re=re.compile(r"sic_pss25_(?P<ym>\d{6})_(?P<sensor>[a-z0-9]+)_icdr_v04r\d\d\.nc"),
+    filename_re=re.compile(r"sic_pss25_(?P<d>\d{6})_(?P<sensor>[A-Za-z0-9]+)_icdr_v04r\d\d\.nc"),
     url_setting="nsidc_g10016_monthly_url", cadence_days=31, publication_lag_days=5, precedence=1,
     url_verified=True,
     notes=["The monthly folder keeps only the most recent months (Sep-Nov 2026 on 10 Dec 2026).",
@@ -67,13 +71,23 @@ G02202_MONTHLY = GridProduct(
     key="G02202_V6_MONTHLY", dataset_id="G02202", version="6",
     title="NOAA/NSIDC CDR of Passive Microwave Sea Ice Concentration v6 (monthly, south, final)",
     kind="final", temporal="monthly", variable="cdr_seaice_conc_monthly",
-    filename_re=re.compile(r"sic_pss25_(?P<ym>\d{6})_(?P<sensor>[a-z0-9]+)_v06r\d\d\.nc"),
-    url_setting="nsidc_g02202_monthly_url", cadence_days=92, publication_lag_days=120, precedence=2,
-    url_verified=False,
-    notes=["Folder URL and file-name pattern follow NSIDC conventions but were not reachable from the "
-           "build environment; verify on first successful sync."])
+    filename_re=re.compile(r"sic_pss25_(?P<d>\d{6})_(?P<sensor>[A-Za-z0-9]+)_v06r\d\d\.nc"),
+    url_setting="nsidc_g02202_monthly_url", cadence_days=31, publication_lag_days=8, precedence=2,
+    url_verified=True,
+    notes=["Verified 10 Dec 2026: 577 monthly files, Nov 1978 - Nov 2026 (Nov 2026 published 6 Dec 2026).",
+           "Sensor code in the file name changes over time (n07, F08 ... F17, am2)."])
 
-GRID_PRODUCTS = {p.key: p for p in (G02202_MONTHLY, G10016_MONTHLY)}
+G10016_DAILY = GridProduct(
+    key="G10016_V4_DAILY", dataset_id="G10016", version="4",
+    title="NRT NOAA/NSIDC CDR of Passive Microwave Sea Ice Concentration v4 (daily, south)",
+    kind="near_real_time", temporal="daily", variable="cdr_seaice_conc",
+    filename_re=re.compile(r"sic_pss25_(?P<d>\d{8})_(?P<sensor>[A-Za-z0-9]+)_icdr_v04r\d\d\.nc"),
+    url_setting="nsidc_g10016_daily_url", cadence_days=1, publication_lag_days=2, precedence=1,
+    url_verified=True, year_subfolders=True,
+    notes=["Verified 10 Dec 2026: folder 2026/ holds 95 daily files, latest 8 Dec 2026 (published 9 Dec).",
+           "Daily NRT fields are gap-filled and less quality-controlled than the final CDR."])
+
+GRID_PRODUCTS = {p.key: p for p in (G02202_MONTHLY, G10016_MONTHLY, G10016_DAILY)}
 
 EXTENT_PRODUCT = dict(key="G02135_V4_DAILY_EXTENT", dataset_id="G02135", version="4",
                       title="Sea Ice Index v4 daily sea-ice extent, Southern Hemisphere",

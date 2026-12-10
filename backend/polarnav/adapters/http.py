@@ -35,7 +35,7 @@ class RemoteFile:
 #  <a href="f.nc">f.nc</a>   01-Dec-2026 15:12   399485          (noaadata.apps.nsidc.org)
 #  <a href="f.csv">f.csv</a></td><td align="right">2025-08-17 04:40  </td><td align="right">1.7M  (masie_web)
 _ROW = re.compile(
-    r'<a href="(?P<href>[^"?/][^"?]*)">[^<]*</a>(?:</td><td[^>]*>)?\s*'
+    r'<a href="(?P<href>[^"?/.][^"?]*)">[^<]*</a>(?:</td><td[^>]*>)?\s*'
     r'(?P<date>\d{2}-[A-Za-z]{3}-\d{4} \d{2}:\d{2}|\d{4}-\d{2}-\d{2} \d{2}:\d{2})\s*(?:</td><td[^>]*>)?\s*'
     r'(?P<size>[\d.]+[KMG]?|-)')
 

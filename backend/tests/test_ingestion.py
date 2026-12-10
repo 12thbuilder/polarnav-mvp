@@ -110,3 +110,20 @@ def test_extent_csv_and_xlsx():
     assert again[-1]["status"] == "no_change"
     with session() as s:
         assert len(s.scalars(select(ExtentDaily)).all()) == 3
+
+
+def test_product_filename_patterns_match_live_listings():
+    from polarnav.adapters.nsidc import G02202_MONTHLY, G10016_DAILY
+    # names observed in the live NSIDC listings on 10 Dec 2026
+    assert G02202_MONTHLY.period_of("sic_pss25_202001_F17_v06r00.nc") == dt.date(2020, 1, 1)
+    assert G02202_MONTHLY.period_of("sic_pss25_202611_am2_v06r00.nc") == dt.date(2026, 11, 1)
+    assert G02202_MONTHLY.period_of("sic_pss25_197811_n07_v06r00.nc") == dt.date(1978, 11, 1)
+    assert G10016_DAILY.period_of("sic_pss25_20261208_am2_icdr_v04r00.nc") == dt.date(2026, 12, 8)
+    assert G10016_DAILY.period_of("sic_pss25_20261308_am2_icdr_v04r00.nc") is None    # impossible date
+    assert G10016_MONTHLY.period_of("sic_pss25_20261208_am2_icdr_v04r00.nc") is None  # daily != monthly
+
+
+def test_year_subfolder_listing_parses_directories():
+    html = '<a href="../">../</a>\n<a href="2026/">2026/</a>                                           09-Dec-2026 13:12                   -\n'
+    files = http.parse_listing(html, "https://x/daily/")
+    assert [f.filename for f in files] == ["2026/"] and files[0].size is None
