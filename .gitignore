@@ -6,3 +6,5 @@ node_modules/
 frontend/dist/
 .pytest_cache/
 *.part
+frontend/dist-snapshot/
+frontend/snapshot/

@@ -253,3 +253,12 @@ def alerts():
                     "time": now, "detail": "POLARNAV_WEATHERAPI_KEY is not set.",
                     "next_step": "Add a WeatherAPI.com key to the backend .env file."})
     return out
+
+
+# Serve the built frontend (frontend/dist) from the same process when present.
+from pathlib import Path as _P  # noqa: E402
+from fastapi.staticfiles import StaticFiles  # noqa: E402
+
+_DIST = _P(__file__).resolve().parents[3] / "frontend" / "dist"
+if _DIST.exists():
+    app.mount("/", StaticFiles(directory=_DIST, html=True), name="frontend")

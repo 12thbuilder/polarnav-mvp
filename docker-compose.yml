@@ -1,0 +1,11 @@
+# One service: API + daily NSIDC check + built frontend on http://localhost:8000
+# Data (SQLite DB, raw NSIDC files, processed grids) persists in the named volume.
+services:
+  polarnav:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    ports: ["8000:8000"]
+    env_file: [backend/.env]
+    volumes: ["polarnav-var:/app/backend/var"]
+    restart: unless-stopped
+volumes:
+  polarnav-var:

@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "ol/ol.css";
+
+/* Design tokens — palette exactly as specified in the PolarNav brief (§9.2). */
+@theme {
+  --color-navy: #101820;
+  --color-slate: #192631;
+  --color-steel: #263640;
+  --color-mist: #AAB7BE;
+  --color-neutral: #D5E0E5;
+  --color-caution: #D6A64A;
+  --color-critical: #C65D59;
+  --color-safe: #76A99A;
+  --color-line: #2E404B;
+  --color-sea: #0C141B;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+html, body, #root { height: 100%; }
+body { margin: 0; background: var(--color-navy); color: var(--color-neutral); font-family: var(--font-sans);
+  font-size: 13px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--color-mist); outline-offset: 1px; }
+.scroll-thin { scrollbar-width: thin; scrollbar-color: var(--color-steel) transparent; }
+/* OpenLayers controls in the same visual language */
+.ol-control { background: transparent; }
+.ol-control button { background: var(--color-slate) !important; color: var(--color-neutral) !important;
+  border: 1px solid var(--color-line); border-radius: var(--radius-sm); width: 28px; height: 28px; font-size: 15px; }
+.ol-control button:hover, .ol-control button:focus { background: var(--color-steel) !important; outline: none; }
+.ol-zoom { top: 10px; left: 10px; }
+.ol-scale-line { background: rgba(16,24,32,.85); border: 1px solid var(--color-line); border-radius: var(--radius-sm); bottom: 10px; left: 10px; }
+.ol-scale-line-inner { color: var(--color-mist); border-color: var(--color-mist); font: 11px var(--font-mono); }
+.ol-attribution { bottom: 8px; right: 8px; background: rgba(16,24,32,.8) !important; border-radius: var(--radius-sm); }
+.ol-attribution ul { color: var(--color-mist); font-size: 10px; }
+.ol-attribution button { display: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

@@ -25,7 +25,7 @@ PLACES = {
 }
 
 ASSUMPTIONS = [
-    "Ice is the NSIDC monthly MEAN concentration for the selected month, not today's ice.",
+    "Ice is a single NSIDC field (a monthly mean or one day), not a forecast of conditions during the voyage.",
     "25 km cells: leads, ridges, floe size and fast ice near the coast are not resolved.",
     "Ice thickness/type is not in passive-microwave data; it is the user-selected assumption.",
     "Speed in ice v = v_ow(1 - a*c^2) with a class-dependent coefficient (engineering assumption, not ship trials).",
@@ -75,8 +75,9 @@ def plan(origin: tuple[float, float], destination: tuple[float, float], via: lis
             raise LookupError(f"grid {grid_id} not found")
         sf = s.get(SourceFile, g.source_file_id)
         conc = np.load(g.array_path)
-        grid_meta = {"grid_id": g.id, "product": g.product, "dataset_id": g.dataset_id, "version": g.version,
-                     "observation_period": g.obs_date.isoformat()[:7], "published_at": g.published_at,
+        temporal = g.temporal
+        grid_meta = {"grid_id": g.id, "temporal": g.temporal, "product": g.product, "dataset_id": g.dataset_id, "version": g.version,
+                     "observation_period": g.obs_date.isoformat()[:7] if g.temporal == "monthly" else g.obs_date.isoformat(), "published_at": g.published_at,
                      "retrieved_at": sf.retrieved_at, "file": sf.filename, "origin": sf.origin}
     land, router = _land_and_router(grid_id)
     conc_ext = np.where(land, 0, R.extend(np.nan_to_num(conc)))
@@ -95,8 +96,8 @@ def plan(origin: tuple[float, float], destination: tuple[float, float], via: lis
     costs = {"fastest": base_time,
              "margin": base_time * (1 + 4 * conc_ext),
              "shortest": np.where(land, np.inf, 1.0)}
-    labels = {"fastest": "Fastest through the ice", "margin": "Wider ice margin",
-              "shortest": "Shortest distance (ice-blind)"}
+    labels = {"fastest": "Time-optimised", "margin": "Ice-margin optimised",
+              "shortest": "Distance-optimised (ice-blind)"}
     out = []
     for key, c in costs.items():
         c = c.copy()
@@ -126,7 +127,7 @@ def plan(origin: tuple[float, float], destination: tuple[float, float], via: lis
         close = int((cseg >= 0.7).sum())
         if close:
             hazards.append({"level": "caution", "text": f"Route crosses about {close * 25} km of close pack "
-                            "(>= 70 % concentration, monthly mean)."})
+                            f"(>= 70 % concentration, {'monthly mean' if temporal == 'monthly' else 'daily field'})."})
         out.append({"key": key, "label": labels[key], "feasible": True,
                     "distance_nm": round(ev["distance_nm"], 1), "time_h": round(ev["hours"], 1),
                     "fuel_t": round(ev["fuel_t"], 1), "ice_nm": round(ev["ice_nm"], 1),
@@ -141,15 +142,15 @@ def plan(origin: tuple[float, float], destination: tuple[float, float], via: lis
     if feas:
         safe = [r for r in feas if r["nogo_nm"] == 0] or feas
         rec = min(safe, key=lambda r: r["time_h"])
-        fastest = rec["time_h"]
-        mg = next((r for r in feas if r["key"] == "margin"), None)
-        if mg and mg is not rec and mg["nogo_nm"] == 0 and mg["time_h"] <= fastest * 1.03 \
-                and mg["ice_nm"] < rec["ice_nm"]:
-            rec = mg                                # near-equal time, less ice: prefer the margin route
-        rec["recommended"] = True
+        fastest = rec
         why = [f"Lowest estimated time among routes without POLARIS limit exceedance ({rec['time_h']:.0f} h)."]
-        if rec["key"] == "margin":
-            why = [f"Within 3 % of the fastest time but with {rec['ice_nm']:.0f} nm in ice instead of more."]
+        mg = next((r for r in feas if r["key"] == "margin"), None)
+        if mg and mg is not rec and mg["nogo_nm"] == 0 and mg["time_h"] <= fastest["time_h"] * 1.03 \
+                and mg["ice_nm"] < fastest["ice_nm"]:
+            rec = mg                                # near-equal time, less ice: prefer the margin route
+            why = [f"Within 3 % of the fastest time ({mg['time_h']:.0f} h vs {fastest['time_h']:.0f} h) but with "
+                   f"{mg['ice_nm']:.0f} nm in ice instead of {fastest['ice_nm']:.0f} nm."]
+        rec["recommended"] = True
         rec["why"] = why
         rec["weather"] = _sample_weather(rec["_lonlat"])
     for r in out:

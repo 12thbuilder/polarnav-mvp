@@ -109,3 +109,14 @@ def test_alerts(client):
     a = client.get("/api/alerts").json()
     assert any("Iceberg observations unavailable" == x["what"] for x in a)
     assert all({"level", "what", "where", "time", "next_step"} <= set(x) for x in a)
+
+
+def test_route_recommendation_explained_on_every_grid(client):
+    """Regression: the explanation must be built for both recommendation branches (fastest / margin)."""
+    gs = client.get("/api/seaice/grids").json()
+    for g in gs:
+        r = client.post("/api/routes/plan", json={"origin": {"lon": 18.43, "lat": -33.905},
+                        "destination": {"lon": 11.736, "lat": -70.766}, "grid_id": g["id"]})
+        assert r.status_code == 200, r.text
+        rec = [a for a in r.json()["alternatives"] if a["recommended"]]
+        assert len(rec) == 1 and rec[0]["why"] and "h" in rec[0]["why"][0]

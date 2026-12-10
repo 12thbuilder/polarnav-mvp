@@ -12,6 +12,7 @@ from PIL import Image
 from ..grid import CELL, NX, NY, X0, Y0, centres
 
 # Discrete, low-saturation sequential ramp (open water stays transparent). Bins in % concentration.
+LAND = "#263640"
 BINS = [(15, 30, "#3E5C70"), (30, 50, "#5F7F93"), (50, 70, "#8BA5B5"), (70, 90, "#B9CBD5"), (90, 101, "#E6EEF2")]
 
 
@@ -22,6 +23,8 @@ def _rgb(h: str):
 def png_bytes(conc: np.ndarray) -> bytes:
     pct = np.nan_to_num(conc, nan=-1) * 100
     rgba = np.zeros((NY, NX, 4), np.uint8)
+    nodata = np.isnan(conc)                    # NSIDC land / ice-shelf / no-data mask, drawn like land
+    rgba[nodata] = (*_rgb(LAND), 255)
     for lo, hi, col in BINS:
         m = (pct >= lo) & (pct < hi)
         rgba[m, :3] = _rgb(col)
