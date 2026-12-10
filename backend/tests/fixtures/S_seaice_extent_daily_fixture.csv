@@ -1,0 +1,5 @@
+Year, Month, Day,     Extent,    Missing, Source Data
+YYYY,    MM,  DD, 10^6 sq km, 10^6 sq km, Source data product web sites: https://nsidc.org/data/g10016
+2026,    11,  30,     12.001,      0.000, ['/ecs/DP1/AMSR/x.nc']
+2026,    12,  01,     11.802,      0.000, ['/ecs/DP1/AMSR/y.nc']
+2026,    12,  02,    -9999,      0.000, ['missing']
