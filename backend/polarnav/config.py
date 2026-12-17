@@ -19,14 +19,15 @@ class Settings(BaseSettings):
     data_dir: Path = BACKEND_DIR / "var" / "data"
 
     # NSIDC sources (official HTTPS file systems). Paths verified: G10016 v4 monthly listing
-    # (user-supplied screenshot, 10 Dec 2026) and G02135 daily CSV (NSIDC index listing).
-    # G02202 v6 monthly and G10016 v4 daily listings verified live on 10 Dec 2026.
+    # (user-supplied screenshot, 10 Dec 2026). G02202 v6 monthly and G10016 v4 daily listings verified
+    # live on 10 Dec 2026. G02135 moved from masie_web.apps.nsidc.org (no longer answers) to
+    # noaadata.apps.nsidc.org; the new CSV path was verified live on 17 Dec 2026 (data to 15 Dec 2026).
     nsidc_g10016_monthly_url: str = "https://noaadata.apps.nsidc.org/NOAA/G10016_V4/south/monthly/"
     nsidc_g10016_daily_url: str = "https://noaadata.apps.nsidc.org/NOAA/G10016_V4/south/daily/"
     daily_grid_days: int = 120                 # keep this many recent daily grids (monthly covers history)
     nsidc_g02202_monthly_url: str = "https://noaadata.apps.nsidc.org/NOAA/G02202_V6/south/monthly/"
     nsidc_g02135_daily_csv_url: str = (
-        "https://masie_web.apps.nsidc.org/pub/DATASETS/NOAA/G02135/south/daily/data/S_seaice_extent_daily_v4.0.csv")
+        "https://noaadata.apps.nsidc.org/NOAA/G02135/south/daily/data/S_seaice_extent_daily_v4.0.csv")
 
     history_start: str = "2021-01-01"           # requested window: 2021 -> latest 2026
     http_timeout_s: float = 60.0

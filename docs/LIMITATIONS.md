@@ -8,8 +8,6 @@
 ## Needs your action
 * **WeatherAPI.com key.** Set `POLARNAV_WEATHERAPI_KEY`. Until then the weather panel and route weather exposure show
   "not configured". The field mapping must be confirmed against the first live response.
-* **Sea Ice Index CSV host** (`masie_web.apps.nsidc.org`) is blocked from the build environment, so daily-extent
-  updates currently come from the workbook you supplied. On an unrestricted server the daily sync fetches the CSV.
 
 ## Data gaps
 * Daily fields: G10016 keeps about 95 recent days online; older daily history isn't backfilled (monthly G02202 covers 2021-2026).

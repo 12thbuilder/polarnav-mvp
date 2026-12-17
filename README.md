@@ -15,7 +15,7 @@ not navigational instructions**.
 | Sea-ice concentration map, monthly 2021-01 → 2026-11 (71/71 months) | Working | NSIDC G02202 v6 (final CDR) |
 | Sea-ice concentration map, daily, latest 8 Dec 2026 | Working | NSIDC G10016 v4 (NRT CDR) |
 | Ice edge (15 % contour) | Working, labelled **Derived** | computed from the displayed grid |
-| Daily extent 2021-01-01 → 2026-12-08 + year comparison chart | Working (from the official workbook; the CSV host is blocked here) | NSIDC G02135 v4 |
+| Daily extent 2021-01-01 → 2026-12-08 + year comparison chart | Working (daily CSV from noaadata.apps.nsidc.org) | NSIDC G02135 v4 |
 | Historical playback, year/month controls | Working | as above |
 | Daily ingestion: list → compare → download (retry/resume) → validate → store; run history; last-good retained | Working, tested | — |
 | Freshness and provenance (observation date, NSIDC publication time, retrieval time, check status) | Working | ingestion metadata |
